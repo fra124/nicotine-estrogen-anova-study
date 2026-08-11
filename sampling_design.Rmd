@@ -1,0 +1,55 @@
+---
+title: "Islands"
+author: "Mariana Castellanos, Simon Sales, Francesca Rubeo"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+
+```{r}
+# Input data with your exact house counts
+island_data <- data.frame(
+  Island = c(rep("Ironbard", 6), rep("Providence", 8), rep("Bonne Sante", 9)),
+  City = c(
+    "Bjurholm", "Blonduos", "Helluland", "Helvig", "Hofn", "Vardo",
+    "Akkeshi", "Arcadia", "Hayarano", "Kiyobico", "Nelson", "Reading", "Shinobi", "Takazaki",
+    "Colmar", "Eden", "Gordes", "Maeva", "Mahuti", "Nidoma", "Pauma", "Riroua", "Valais"
+  ),
+  Houses = c(
+    480, 509, 477, 637, 1229, 779, 
+    540, 2006, 538, 659, 458, 987, 542, 461, 
+    2381, 606, 436, 634, 1267, 545, 504, 564, 447
+  )
+)
+
+# Expand the dataset so every single house has an equal 1/17686 chance of selection
+all_houses <- island_data[rep(1:nrow(island_data), island_data$Houses), ]
+all_houses$House_Number <- unlist(lapply(island_data$Houses, function(x) if(x > 0) 1:x else integer(0)))
+all_houses$Address <- paste(all_houses$City, all_houses$House_Number, sep = " ")
+rownames(all_houses) <- NULL
+
+# Set the specified seed for permanent, reproducible results
+set.seed(1234567) 
+
+# Select 60 random houses from the unified pool
+sampled_houses <- all_houses[sample(nrow(all_houses), 60), ]
+
+# Sort logically by Island, City, and House Number
+sampled_houses <- sampled_houses[order(sampled_houses$Island, sampled_houses$City, sampled_houses$House_Number), ]
+
+# Isolate the final required columns and reset row names for a clean dataframe output
+output_df <- sampled_houses[, c("Island", "City", "Address")]
+rownames(output_df) <- NULL
+
+# Output just the dataframe
+output_df
+
+```
+
+
+
+
+
+
+
+
